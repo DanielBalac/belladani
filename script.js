@@ -12,23 +12,23 @@ let gameState = {
 };
 
 // Elementos DOM
-const homePage = document.getElementById('home-page');
-const gamePage = document.getElementById('game-page');
-const levelIndicator = document.getElementById('level-indicator'); // será oculto
-const currentModeSpan = document.getElementById('current-mode'); // não usado, mas mantido para compatibilidade
-const levelProgressSpan = document.getElementById('level-progress'); // não usado
-const levelBarFill = document.getElementById('level-bar-fill'); // não usado
-const challengeText = document.getElementById('challenge-text');
-const normalButtons = document.getElementById('normal-buttons');
-const resistanceButtons = document.getElementById('resistance-buttons');
-const drawCardBtn = document.getElementById('draw-card-btn');
-const nextCardBtn = document.getElementById('next-card-btn');
-const nextCardResistanceBtn = document.getElementById('next-card-resistance-btn');
+const homePage = document.getElementById("home-page");
+const gamePage = document.getElementById("game-page");
+const levelIndicator = document.getElementById("level-indicator"); // será oculto
+const currentModeSpan = document.getElementById("current-mode"); // não usado, mas mantido para compatibilidade
+const levelProgressSpan = document.getElementById("level-progress"); // não usado
+const levelBarFill = document.getElementById("level-bar-fill"); // não usado
+const challengeText = document.getElementById("challenge-text");
+const normalButtons = document.getElementById("normal-buttons");
+const resistanceButtons = document.getElementById("resistance-buttons");
+const drawCardBtn = document.getElementById("draw-card-btn");
+const nextCardBtn = document.getElementById("next-card-btn");
+const nextCardResistanceBtn = document.getElementById("next-card-resistance-btn");
 
 // Função para iniciar um modo (categoria)
 function startMode(mode) {
   gameState.currentMode = mode;
-  gameState.isResistanceMode = mode === 'resistencia';
+  gameState.isResistanceMode = mode === "resistencia";
 
   // Reset de estado da categoria
   gameState.currentCardIndex = 0;
@@ -44,38 +44,37 @@ function startMode(mode) {
   setupGameInterface();
 
   // Mensagem inicial
-  challengeText.textContent = 'Clique em "Sortear Carta" para começar!';
-  challengeText.parentElement.classList.remove('special-card');
+  challengeText.textContent = "Clique em \"Sortear Carta\" para começar!";
+  challengeText.parentElement.classList.remove("special-card");
 }
 
 function showGamePage() {
-  homePage.classList.remove('active');
-  gamePage.classList.add('active');
-  gamePage.classList.add('fade-in');
-  setTimeout(() => gamePage.classList.remove('fade-in'), 500);
+  homePage.classList.remove("active");
+  gamePage.classList.add("active");
+  gamePage.classList.add("fade-in");
+  setTimeout(() => gamePage.classList.remove("fade-in"), 500);
 }
 
 function setupGameInterface() {
   // Oculta completamente qualquer indicador de nível/progressão
-  if (levelIndicator) levelIndicator.style.display = 'none';
+  if (levelIndicator) levelIndicator.style.display = "none";
 
   if (gameState.isResistanceMode) {
-    normalButtons.style.display = 'none';
-    resistanceButtons.style.display = 'flex';
-    nextCardResistanceBtn.style.display = 'none';
-    // Garante que os dois botões de sortear estejam visíveis
-    const primaries = resistanceButtons.querySelectorAll('.action-btn.primary');
-    primaries.forEach((btn) => (btn.style.display = 'inline-block'));
+    normalButtons.style.display = "none";
+    resistanceButtons.style.display = "flex";
+    nextCardResistanceBtn.style.display = "none";
+    // Garante que o botão de sortear esteja visível
+    drawCardBtn.style.display = "inline-block"; // Usar o mesmo botão de sortear para resistência
   } else {
-    resistanceButtons.style.display = 'none';
-    normalButtons.style.display = 'flex';
-    drawCardBtn.style.display = 'inline-block';
-    nextCardBtn.style.display = 'none';
+    resistanceButtons.style.display = "none";
+    normalButtons.style.display = "flex";
+    drawCardBtn.style.display = "inline-block";
+    nextCardBtn.style.display = "none";
   }
 }
 
 // Sorteio de carta
-function drawCard(player = null) {
+function drawCard() {
   if (!gameState.currentDeck || gameState.currentDeck.length === 0) {
     gameState.currentDeck = prepareDeck(gameState.currentMode);
     gameState.currentCardIndex = 0;
@@ -92,26 +91,25 @@ function drawCard(player = null) {
 
   // Destaque para cartas "especiais" (com produtos)
   if (
-    challenge.includes('produto especial') ||
-    challenge.includes('produto aromático') ||
-    challenge.includes('produto refrescante') ||
-    challenge.includes('produto aquecido')
+    challenge.includes("produto especial") ||
+    challenge.includes("produto aromático") ||
+    challenge.includes("produto refrescante") ||
+    challenge.includes("produto aquecido")
   ) {
-    challengeText.parentElement.classList.add('special-card');
+    challengeText.parentElement.classList.add("special-card");
   } else {
-    challengeText.parentElement.classList.remove('special-card');
+    challengeText.parentElement.classList.remove("special-card");
   }
 
   gameState.cardDrawn = true;
 
   if (gameState.isResistanceMode) {
-    // Esconde botões de sortear e mostra Próxima
-    const primaries = resistanceButtons.querySelectorAll('.action-btn.primary');
-    primaries.forEach((btn) => (btn.style.display = 'none'));
-    nextCardResistanceBtn.style.display = 'inline-block';
+    // Esconde botão de sortear e mostra Próxima
+    drawCardBtn.style.display = "none";
+    nextCardResistanceBtn.style.display = "inline-block";
   } else {
-    drawCardBtn.style.display = 'none';
-    nextCardBtn.style.display = 'inline-block';
+    drawCardBtn.style.display = "none";
+    nextCardBtn.style.display = "inline-block";
   }
 }
 
@@ -121,18 +119,17 @@ function nextCard() {
   gameState.cardDrawn = false;
 
   if (gameState.isResistanceMode) {
-    // Mostra novamente os botões de sortear da resistência
-    const primaries = resistanceButtons.querySelectorAll('.action-btn.primary');
-    primaries.forEach((btn) => (btn.style.display = 'inline-block'));
-    nextCardResistanceBtn.style.display = 'none';
-    challengeText.textContent = 'Escolha quem vai sortear a próxima carta!';
+    // Mostra novamente o botão de sortear da resistência
+    drawCardBtn.style.display = "inline-block";
+    nextCardResistanceBtn.style.display = "none";
+    challengeText.textContent = "Clique em \"Sortear Carta\" para continuar!";
   } else {
-    drawCardBtn.style.display = 'inline-block';
-    nextCardBtn.style.display = 'none';
-    challengeText.textContent = 'Clique em "Sortear Carta" para continuar na mesma categoria!';
+    drawCardBtn.style.display = "inline-block";
+    nextCardBtn.style.display = "none";
+    challengeText.textContent = "Clique em \"Sortear Carta\" para continuar na mesma categoria!";
   }
 
-  challengeText.parentElement.classList.remove('special-card');
+  challengeText.parentElement.classList.remove("special-card");
 }
 
 // Voltar ao menu
@@ -145,17 +142,17 @@ function goHome() {
     cardDrawn: false,
   };
 
-  gamePage.classList.remove('active');
-  homePage.classList.add('active');
-  homePage.classList.add('fade-in');
-  setTimeout(() => homePage.classList.remove('fade-in'), 500);
+  gamePage.classList.remove("active");
+  homePage.classList.add("active");
+  homePage.classList.add("fade-in");
+  setTimeout(() => homePage.classList.remove("fade-in"), 500);
 }
 
 // Inicialização
-window.addEventListener('DOMContentLoaded', () => {
+window.addEventListener("DOMContentLoaded", () => {
   // Oculta indicador de nível (se existir no HTML)
-  if (levelIndicator) levelIndicator.style.display = 'none';
-  homePage.classList.add('active');
-  gamePage.classList.remove('active');
-  console.log('Versão sem progressão carregada. Cada categoria é independente.');
+  if (levelIndicator) levelIndicator.style.display = "none";
+  homePage.classList.add("active");
+  gamePage.classList.remove("active");
+  console.log("Versão sem progressão carregada. Cada categoria é independente.");
 });
